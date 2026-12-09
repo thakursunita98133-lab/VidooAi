@@ -37,16 +37,17 @@ jobs:
 
       - name: Install web dependencies & build dist
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Configure Capacitor Android wrapper
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install --legacy-peer-deps @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
           node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({ appId: 'com.framecraft.studio', appName: 'FrameCraft Studio', webDir: 'dist', server: { url: 'https://ais-pre-i6evitypf5vtzhf2fr6bpd-810268204019.asia-east1.run.app', cleartext: false } }, null, 2))"
-          npx cap add android
+          CI=true npx cap add android
           cp public/pwa-512x512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
-          npx cap sync android
+          cp public/pwa-192x192.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
+          CI=true npx cap sync android
 
       - name: Build Android APK
         working-directory: android

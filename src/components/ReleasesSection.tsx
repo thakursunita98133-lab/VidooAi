@@ -31,13 +31,14 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
       - uses: android-actions/setup-android@v3
-      - run: npm install && npm run build
+      - run: npm install --legacy-peer-deps && npm run build
       - run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install --legacy-peer-deps @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
           node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({ appId: 'com.framecraft.studio', appName: 'FrameCraft Studio', webDir: 'dist', server: { url: 'https://ais-pre-i6evitypf5vtzhf2fr6bpd-810268204019.asia-east1.run.app', cleartext: false } }, null, 2))"
-          npx cap add android
+          CI=true npx cap add android
           cp public/pwa-512x512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
-          npx cap sync android
+          cp public/pwa-192x192.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
+          CI=true npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
           mkdir -p ../release-assets && cp app/build/outputs/apk/debug/app-debug.apk ../release-assets/FrameCraftStudio-android.apk
       - uses: softprops/action-gh-release@v2
@@ -141,9 +142,9 @@ export const ReleasesSection: React.FC = () => {
         <div className="p-4 text-xs text-slate-400 space-y-1.5">
           <p className="text-slate-300 font-medium">How to build & publish the APK into GitHub Releases:</p>
           <ol className="list-decimal list-inside space-y-1">
-            <li>Save this project to GitHub using the AI Studio toolbar (Save to GitHub).</li>
+            <li>Save this project to GitHub using the AI Studio toolbar (Save to GitHub) so <span className="font-mono-tabular text-slate-200">package-lock.json</span>, <span className="font-mono-tabular text-slate-200">.npmrc</span>, and the updated workflow file are pushed.</li>
             <li>
-              In your GitHub repository, open Actions → <span className="text-slate-200">Build Android APK & Publish Release</span> and click Run workflow (or push tag <span className="font-mono-tabular text-slate-200">v1.0.0</span>).
+              In your GitHub repository, open Actions → <span className="text-slate-200">Build Android APK & Publish Release</span> and start a new <span className="text-slate-200">Run workflow</span> (do not click Re-run failed jobs on an older run, or push tag <span className="font-mono-tabular text-slate-200">v1.0.0</span>).
             </li>
             <li>
               GitHub Actions compiles <span className="font-mono-tabular text-slate-200">FrameCraftStudio-android.apk</span> with Android SDK & Gradle and attaches it directly inside your repository&apos;s <span className="text-slate-200">Releases</span> section.
