@@ -1,0 +1,6 @@
+{
+  "name": "FrameCraft Studio",
+  "description": "Unlimited-duration AI video creation studio with multi-scene AI scripting, generative motion visuals, AI voiceover narration, and continuous timeline export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
