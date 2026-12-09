@@ -13,6 +13,7 @@ import {
   downloadBrandLogoSvg,
 } from './BrandLogo';
 import { DeveloperConsoleSection } from './DeveloperConsoleSection';
+import { ReleasesSection } from './ReleasesSection';
 import { UpiQrCode } from './UpiQrCode';
 
 interface BillingViewProps {
@@ -653,7 +654,10 @@ export const BillingView: React.FC<BillingViewProps> = ({
         )}
       </section>
 
-      {/* Section 5: Official App Brand Name & Downloadable Logo Assets */}
+      {/* Section 5: Releases & Android APK Build */}
+      <ReleasesSection />
+
+      {/* Section 6: Official App Brand Name & Downloadable Logo Assets */}
       <section
         aria-label="App brand name and logo"
         className="bg-[#11151e] border border-slate-800/80 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5"

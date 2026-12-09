@@ -9,6 +9,7 @@ import { TemplatesView } from './components/TemplatesView';
 import { TimelineTrack } from './components/TimelineTrack';
 import { TopBar, type StudioTab } from './components/TopBar';
 import { UpgradeModal } from './components/UpgradeModal';
+import { OfflineIndicator } from './components/PWAInstallButton';
 import { DEMO_PROJECT, type StudioTemplate } from './data/demoProject';
 import type { BillingSummary, OwnerDeveloperOverview } from './types/billing';
 import type { VideoProject, VideoScene, VoiceName } from './types/video';
@@ -679,6 +680,8 @@ export default function App() {
           onGoToPayoutSettings={() => setActiveTab('billing')}
         />
       )}
+
+      <OfflineIndicator />
     </div>
   );
 }
