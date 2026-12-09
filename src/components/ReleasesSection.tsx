@@ -31,17 +31,19 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
       - uses: android-actions/setup-android@v3
-      - run: npm ci && npm run build
+      - run: npm install && npm run build
       - run: |
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
-          echo '{"appId":"com.framecraft.studio","appName":"FrameCraft Studio","webDir":"dist","server":{"url":"https://ais-pre-i6evitypf5vtzhf2fr6bpd-810268204019.asia-east1.run.app","cleartext":false}}' > capacitor.config.json
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({ appId: 'com.framecraft.studio', appName: 'FrameCraft Studio', webDir: 'dist', server: { url: 'https://ais-pre-i6evitypf5vtzhf2fr6bpd-810268204019.asia-east1.run.app', cleartext: false } }, null, 2))"
           npx cap add android
+          cp public/pwa-512x512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
+          mkdir -p ../release-assets && cp app/build/outputs/apk/debug/app-debug.apk ../release-assets/FrameCraftStudio-android.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: \${{ github.event.inputs.release_tag || github.ref_name }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: release-assets/FrameCraftStudio-android.apk
 `;
 
 export const ReleasesSection: React.FC = () => {

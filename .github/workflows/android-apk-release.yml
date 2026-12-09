@@ -25,7 +25,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -38,23 +37,13 @@ jobs:
 
       - name: Install web dependencies & build dist
         run: |
-          npm ci
+          npm install
           npm run build
 
       - name: Configure Capacitor Android wrapper
         run: |
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.framecraft.studio",
-            "appName": "FrameCraft Studio",
-            "webDir": "dist",
-            "server": {
-              "url": "https://ais-pre-i6evitypf5vtzhf2fr6bpd-810268204019.asia-east1.run.app",
-              "cleartext": false
-            }
-          }
-          EOF
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({ appId: 'com.framecraft.studio', appName: 'FrameCraft Studio', webDir: 'dist', server: { url: 'https://ais-pre-i6evitypf5vtzhf2fr6bpd-810268204019.asia-east1.run.app', cleartext: false } }, null, 2))"
           npx cap add android
           cp public/pwa-512x512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
           npx cap sync android
