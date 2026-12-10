@@ -1,0 +1,10 @@
+{
+  "appId": "com.framecraft.studio",
+  "appName": "FrameCraft Studio",
+  "webDir": "dist",
+  "server": {
+    "url": "https://ais-pre-i6evitypf5vtzhf2fr6bpd-810268204019.asia-east1.run.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}

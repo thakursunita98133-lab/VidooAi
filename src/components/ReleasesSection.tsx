@@ -6,6 +6,9 @@ const WORKFLOW_TEMPLATE = `name: Build Android APK & Publish Release
 
 on:
   push:
+    branches:
+      - main
+      - master
     tags:
       - 'v*'
   workflow_dispatch:
@@ -23,6 +26,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          if [ "\${{ github.ref_type }}" = "tag" ]; then
+            echo "tag=\${{ github.ref_name }}" >> "\$GITHUB_OUTPUT"
+          elif [ "\${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=\${{ github.event.inputs.release_tag }}" >> "\$GITHUB_OUTPUT"
+          else
+            echo "tag=v1.0.\${{ github.run_number }}" >> "\$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -34,16 +46,23 @@ jobs:
       - run: npm install --legacy-peer-deps && npm run build
       - run: |
           npm install --legacy-peer-deps @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
-          node -e "require('fs').writeFileSync('capacitor.config.json', JSON.stringify({ appId: 'com.framecraft.studio', appName: 'FrameCraft Studio', webDir: 'dist', server: { url: 'https://ais-pre-i6evitypf5vtzhf2fr6bpd-810268204019.asia-east1.run.app', cleartext: false } }, null, 2))"
+          rm -rf android
           CI=true npx cap add android
           cp public/pwa-512x512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+          cp public/pwa-512x512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
           cp public/pwa-192x192.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
+          cp public/pwa-192x192.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png || true
           CI=true npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug
           mkdir -p ../release-assets && cp app/build/outputs/apk/debug/app-debug.apk ../release-assets/FrameCraftStudio-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrameCraftStudio-android-apk
+          path: release-assets/FrameCraftStudio-android.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: \${{ github.event.inputs.release_tag || github.ref_name }}
+          tag_name: \${{ steps.meta.outputs.tag }}
+          name: FrameCraft Studio \${{ steps.meta.outputs.tag }}
           files: release-assets/FrameCraftStudio-android.apk
 `;
 
@@ -142,12 +161,12 @@ export const ReleasesSection: React.FC = () => {
         <div className="p-4 text-xs text-slate-400 space-y-1.5">
           <p className="text-slate-300 font-medium">How to build & publish the APK into GitHub Releases:</p>
           <ol className="list-decimal list-inside space-y-1">
-            <li>Save this project to GitHub using the AI Studio toolbar (Save to GitHub) so <span className="font-mono-tabular text-slate-200">package-lock.json</span>, <span className="font-mono-tabular text-slate-200">.npmrc</span>, and the updated workflow file are pushed.</li>
+            <li>Save this project to GitHub using the AI Studio toolbar (Save to GitHub) so <span className="font-mono-tabular text-slate-200">capacitor.config.json</span>, <span className="font-mono-tabular text-slate-200">package-lock.json</span>, <span className="font-mono-tabular text-slate-200">.npmrc</span>, and the workflow file are pushed.</li>
             <li>
-              In your GitHub repository, open Actions → <span className="text-slate-200">Build Android APK & Publish Release</span> and start a new <span className="text-slate-200">Run workflow</span> (do not click Re-run failed jobs on an older run, or push tag <span className="font-mono-tabular text-slate-200">v1.0.0</span>).
+              Pushing to <span className="font-mono-tabular text-slate-200">main</span> automatically starts <span className="text-slate-200">Build Android APK & Publish Release</span> in GitHub Actions (or you can trigger a custom tag via <span className="text-slate-200">Run workflow</span>).
             </li>
             <li>
-              GitHub Actions compiles <span className="font-mono-tabular text-slate-200">FrameCraftStudio-android.apk</span> with Android SDK & Gradle and attaches it directly inside your repository&apos;s <span className="text-slate-200">Releases</span> section.
+              GitHub Actions compiles <span className="font-mono-tabular text-slate-200">FrameCraftStudio-android.apk</span> with Android SDK & Gradle and publishes it straight into your repository&apos;s <span className="text-slate-200">Releases</span> section.
             </li>
           </ol>
         </div>
